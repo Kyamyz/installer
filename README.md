@@ -1,77 +1,80 @@
 # Kyamz Ptero Guard
 
-A modular Bash installer and management toolkit for Pterodactyl Panel/Wings, NAT VPS environments, Cloudflare DNS, and a Telegram protection bot.
+Installer Bash modular untuk Pterodactyl Panel 2.0, Wings, VPS NAT, Cloudflare DNS, dan fondasi Telegram Protection Bot.
 
-> **Development status: foundation / preview.** This repository is being built in stages. The current initial commit contains the installer shell, system/NAT detection, and a Cloudflare DNS helper. It does not yet install Pterodactyl Panel or Wings, create Panel accounts/API keys, or run the Telegram bot. Those features must be completed and tested before production use.
+> **Status: preview / belum production-ready.** Panel installer tersedia untuk Ubuntu 24.04 saja dan membutuhkan konfigurasi interaktif. Wings installer menguji Docker tetapi konfigurasi node tetap harus diambil dari Panel. Uji pada VPS cadangan terlebih dahulu.
 
-## Goals
+## Fitur yang tersedia
 
-- Independent installer implementation; the supplied NAT installer is used only as a compatibility reference.
-- Detect OS, resources, public/private IPv4, and virtualization hints.
-- Support NAT VPS setups without assuming that a detected public IP is directly reachable.
-- Cloudflare API integration for DNS records, with secrets stored locally using restrictive permissions.
-- Later: Pterodactyl Panel/Wings installation, secure first-admin bootstrap, API credential provisioning, Node.js/Python Eggs, and Telegram protection bot.
-- Owner-only access to global administration and security controls; restricted bot admins can only create users/servers and access explicitly permitted resources.
+- Menu interaktif.
+- Deteksi OS, resource, IPv4 lokal/publik, dan indikasi NAT.
+- Instalasi Pterodactyl Panel v2.0.0 pada Ubuntu 24.04.
+- Membuat database dan password database acak.
+- Menjalankan konfigurasi environment, migrasi, queue worker, scheduler, Nginx, dan pembuatan akun admin melalui perintah resmi Panel.
+- Instalasi Docker dan Wings v1.13.4 untuk OS yang didukung.
+- Cloudflare API untuk memilih Zone dan membuat/memperbarui DNS A record.
+- Kontrak keamanan Telegram bot dan model hak akses Owner/Admin.
 
-## Quick start
+## Jalankan
 
-Review the script before running it. On a supported Ubuntu/Debian VPS:
+Review script terlebih dahulu. Pada OS yang didukung:
+
+```bash
+git clone https://github.com/Kyamyz/installer.git
+cd installer
+sudo bash install.sh
+```
+
+Atau:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Kyamyz/installer/main/install.sh -o install.sh
 less install.sh
-sudo bash install.sh
 ```
 
-Or clone the repository and run `sudo bash install.sh`.
+Jalankan dari hasil clone agar folder `core/` tersedia di lokasi yang sama.
 
-## Cloudflare token permissions
+## Platform
 
-Use a dedicated API token with only the required permissions:
+| Modul | OS |
+|---|---|
+| Menu dan deteksi VPS | Ubuntu 22.04/24.04, Debian 12/13 |
+| Panel 2.0 installer | Ubuntu 24.04 (validasi awal) |
+| Wings installer | Ubuntu 22.04/24.04, Debian 12/13 |
+
+Panel 2.0 memerlukan PHP 8.3/8.4, MariaDB 10.11/11 atau MySQL 8/9, Redis, web server, dan Composer 2. Periksa dokumentasi resmi sebelum instalasi.
+
+## Cloudflare
+
+Buat API Token terpisah dengan permission minimal:
 - Zone: Read
 - DNS: Edit
 
-Select only the zone(s) used by this installation. Do not use the Global API Key. The helper stores the token in `/etc/kyamz-ptero-guard/cloudflare.env` with mode `0600`; never paste it into Telegram or commit it.
+Batasi token ke zone yang digunakan. Jangan gunakan Global API Key. Token disimpan di `/etc/kyamz-ptero-guard/cloudflare.env` dengan permission `0600`.
 
-Cloudflare's orange-cloud proxy is for supported HTTP(S) traffic. Wings SFTP and arbitrary TCP ports are not made proxy-compatible by creating an ordinary proxied DNS record. NAT deployments may need a provider port mapping or Cloudflare Tunnel for supported HTTP services.
+Cloudflare proxy standar hanya untuk protokol/port HTTP(S) yang didukung. Proxy DNS biasa tidak meneruskan koneksi Wings/SFTP TCP arbitrary. NAT tetap membutuhkan port mapping provider atau Cloudflare Tunnel untuk layanan HTTP yang didukung.
 
-## NAT notes
+## NAT dan Wings
 
-Detection is advisory. Private/CGNAT local addresses and container virtualization are signals, not proof of the provider's port mapping. Confirm the public-to-private port mapping with the VPS provider before exposing Wings. Never assume that a DNS record alone creates inbound connectivity.
+Deteksi NAT hanya indikatif. Private/CGNAT address atau container virtualization bukan bukti bahwa provider menyediakan port forwarding. Wings memerlukan Docker yang berfungsi pada kernel VPS. OpenVZ/LXC sering tidak mendukung Docker; installer meminta konfirmasi provider sebelum melanjutkan.
 
-## Security principles
+Setelah Wings terpasang, buat Node di Panel dan jalankan perintah Auto-Deploy dari tab Configuration. Wings tidak dijalankan sebelum `/etc/pterodactyl/config.yml` tersedia.
 
-- No hard-coded Panel or Telegram credentials.
-- No API tokens in logs, command output, or repository files.
-- Panel Application API token stays on the server; the Telegram bot must call a backend authorization layer.
-- Panel User ID 1 is protected from deletion or privilege changes by bot actions.
-- Telegram Owner ID is mapped explicitly; it is not assumed to equal Panel User ID 1.
-- Every bot action must be authorized server-side and audited.
-- Resource spikes require sustained thresholds and cooldowns before any automated suspension.
+## Admin dan keamanan bot
 
-## Planned modules
+Akun administrator dibuat melalui perintah resmi `php artisan p:user:make`; isi email, username, nama, password kuat, dan status administrator saat prompt muncul. Tidak ada password default yang ditanam di source.
 
-```text
-install.sh
-uninstall.sh
-core/
-  system-detect.sh
-  nat-detect.sh
-  cloudflare.sh
-  admin-setup.sh
-  panel-install.sh
-  wings-install.sh
-telegram/
-  bot.js
-  permissions.js
-  panel-api.js
-security/
-  firewall.sh
-  monitor.js
-monitoring/
-  system.js
-```
+Telegram bot belum dirilis. Rancangan akses:
+- Telegram Owner ID dipetakan secara eksplisit ke Panel user ID 1.
+- Panel user ID 1 tidak boleh dihapus, diubah, atau diturunkan haknya melalui bot.
+- Admin bot lain hanya boleh membuat user/server dan mengakses resource yang diizinkan.
+- Semua izin harus diperiksa di backend, bukan hanya menyembunyikan tombol.
+- Panel Application API token disimpan hanya di VPS dan tidak pernah dikirim ke Telegram.
+- Semua tindakan dicatat dalam audit log.
 
-## License
+## Catatan penting
 
-MIT (pending final project licensing decision).
+- Backup database dan file sebelum menjalankan installer di server yang sudah dipakai.
+- Script tidak mengubah instalasi Panel yang sudah ada.
+- SSL/Cloudflare Tunnel dan pembuatan node Wings masih perlu konfigurasi lanjutan.
+- Monitoring lokal tidak dapat menghentikan serangan volumetrik yang memenuhi uplink; mitigasi upstream dari provider diperlukan.
