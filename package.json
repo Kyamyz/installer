@@ -1,6 +1,6 @@
 {
   "name": "kyamz-ptero-guard-api",
-  "version": "0.4.0-preview",
+  "version": "0.5.0-preview",
   "private": true,
   "description": "API-only distribution for the modular KYAMZ PTERO GUARD installer",
   "engines": { "node": ">=20" }
