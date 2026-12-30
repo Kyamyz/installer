@@ -1,94 +1,49 @@
-# Kyamz Ptero Guard
+# KYAMZ PTERO GUARD
 
-Installer Bash modular untuk Pterodactyl Panel 2.0, Wings, VPS NAT, Cloudflare DNS, dan fondasi Telegram Protection Bot.
+API-only distribution and modular Bash installer for Pterodactyl Panel 2.x, Wings, NAT VPS detection, and Cloudflare utilities.
 
-> **Status: preview / belum production-ready.** Panel installer tersedia untuk Ubuntu 24.04 saja dan membutuhkan konfigurasi interaktif. Wings installer menguji Docker tetapi konfigurasi node tetap harus diambil dari Panel. Uji pada VPS cadangan terlebih dahulu.
+> **Status: preview.** The current repository does not yet contain the backend generator used by the previously successful installer. The current Panel module still asks Laravel setup questions, and the Wings module installs the binary but does not create a Node or allocations. Do not treat this preview as the fully automatic installer yet.
 
-## Fitur yang tersedia
-
-- Menu interaktif.
-- Deteksi OS, resource, IPv4 lokal/publik, dan indikasi NAT.
-- Instalasi Pterodactyl Panel v2.0.0 pada Ubuntu 24.04.
-- Membuat database dan password database acak.
-- Menjalankan konfigurasi environment, migrasi, queue worker, scheduler, Nginx, dan pembuatan akun admin melalui perintah resmi Panel.
-- Instalasi Docker dan Wings v1.13.4 untuk OS yang didukung.
-- Cloudflare API untuk memilih Zone dan membuat/memperbarui DNS A record.
-- Kontrak keamanan Telegram bot dan model hak akses Owner/Admin.
-
-## Jalankan melalui Vercel API
-
-Repository ini dapat di-deploy sebagai API-only project di Vercel. Tidak ada dashboard atau frontend.
-
-Setelah project terhubung ke Vercel, endpoint tersedia:
-- `/` — metadata API dalam JSON.
-- `/install` — mengembalikan bootstrap Bash sebagai teks.
-- `/api/version` — versi installer.
-- `/api/status` — status API.
-- `/api/releases` — daftar rilis.
-- `/scripts/*` — file Bash publik yang diambil bootstrap.
-
-Jalankan dari VPS setelah domain Vercel/custom domain aktif:
+## Run
 
 ```bash
 sudo -i
-bash <(curl -fsSL https://installer.kyamz.my.id/install)
+bash <(curl -fsSL https://installer.kyamzz.my.id/install)
 ```
 
-Endpoint `/install` otomatis menggunakan hostname tempat endpoint itu dipanggil, sehingga dapat diuji melalui domain `*.vercel.app` sebelum custom domain dipasang. Bootstrap mengunduh modul ke direktori sementara, menjalankan installer, lalu membersihkan file sementara saat selesai.
+The `/install` endpoint returns a Bash bootstrap which downloads the modular scripts from this deployment and starts the menu. It does not install a web dashboard.
 
-**Keamanan:** endpoint dan script installer bersifat publik. Periksa script sebelum menjalankannya karena installer memerlukan akses root dan memasang paket serta mengubah konfigurasi VPS. Jangan menaruh token Cloudflare, password, atau API secret di repository/API publik.
+## Current modules
+
+- OS, CPU, memory, disk, local/public IPv4, and indicative NAT detection.
+- Pterodactyl Panel 2.0.0 installation for Ubuntu 24.04 (currently interactive).
+- MariaDB database creation with a random password.
+- Nginx, PHP-FPM, Redis, Composer, queue worker, and scheduler setup.
+- Wings 1.13.4 binary and Docker installation; Node configuration is not automated yet.
+- Cloudflare DNS helper.
+- API-only Vercel endpoints.
+
+## Automatic NAT installer migration
+
+The previously supplied `installer-review.sh` was a CLI client for a separate generator endpoint at `pterodactyl-installer-navy.vercel.app`. It sends its configuration payload—including the admin password and Cloudflare Tunnel token—to that endpoint, then executes the generated Bash script.
+
+That external generator's source/backend is not present in this repository. For safety, the old client is **not** wired into this public installer: its data handling, current availability, and ownership cannot be verified from this repository. Do not send production credentials to an unverified endpoint.
+
+To complete the migration faithfully, the source repository or Vercel project for that generator backend is required. Once its logic is available, the generator can be moved into this repository and changed to keep secrets on the VPS. The target automated flow is Panel + Wings, first admin ID 1, Application API token stored locally with mode 0600, automatic Location/Node/allocations 3000–5000, and Node.js/Python Egg import.
+
+## NAT requirements
+
+A private interface address does not itself prove that public forwarding exists. The Boxd machine page exposes ports through its Ports feature; map the required public ports to the matching internal ports and verify them externally. Wings API, SFTP, and game allocations need working inbound mappings. A DNS record alone does not open ports.
+
+## Security and existing installations
+
+- Run on a clean test VPS first.
+- Back up existing Panel data before any migration.
+- The installer refuses to overwrite an existing Panel directory/database.
+- Never commit passwords, API tokens, or Cloudflare secrets.
+- Store runtime secrets on the VPS with restrictive permissions (0600).
+- Do not expose a Panel Application API token in browser code, public API responses, or Telegram messages.
 
 ## Deploy
 
-1. Import repository `Kyamyz/installer` ke Vercel.
-2. Framework preset: Other.
-3. Root Directory: repository root.
-4. Build command: kosongkan / override build tidak diperlukan.
-5. Deploy, lalu tambahkan custom domain `installer.kyamz.my.id` pada project Vercel.
-
-Project ini menggunakan Vercel Functions untuk endpoint JSON/Bash dan folder `public/scripts` untuk distribusi modul statis.
-
-## Platform
-
-| Modul | OS |
-|---|---|
-| Menu dan deteksi VPS | Ubuntu 22.04/24.04, Debian 12/13 |
-| Panel 2.0 installer | Ubuntu 24.04 (validasi awal) |
-| Wings installer | Ubuntu 22.04/24.04, Debian 12/13 |
-
-Panel 2.0 memerlukan PHP 8.3/8.4, MariaDB 10.11/11 atau MySQL 8/9, Redis, web server, dan Composer 2. Periksa dokumentasi resmi sebelum instalasi.
-
-## Cloudflare
-
-Buat API Token terpisah dengan permission minimal:
-- Zone: Read
-- DNS: Edit
-
-Batasi token ke zone yang digunakan. Jangan gunakan Global API Key. Token disimpan di `/etc/kyamz-ptero-guard/cloudflare.env` dengan permission `0600`.
-
-Cloudflare proxy standar hanya untuk protokol/port HTTP(S) yang didukung. Proxy DNS biasa tidak meneruskan koneksi Wings/SFTP TCP arbitrary. NAT tetap membutuhkan port mapping provider atau Cloudflare Tunnel untuk layanan HTTP yang didukung.
-
-## NAT dan Wings
-
-Deteksi NAT hanya indikatif. Private/CGNAT address atau container virtualization bukan bukti bahwa provider menyediakan port forwarding. Wings memerlukan Docker yang berfungsi pada kernel VPS. OpenVZ/LXC sering tidak mendukung Docker; installer meminta konfirmasi provider sebelum melanjutkan.
-
-Setelah Wings terpasang, buat Node di Panel dan jalankan perintah Auto-Deploy dari tab Configuration. Wings tidak dijalankan sebelum `/etc/pterodactyl/config.yml` tersedia.
-
-## Admin dan keamanan bot
-
-Akun administrator dibuat otomatis melalui opsi resmi `php artisan p:user:make`. Default email `admin@elaina.cloud` dan username `elainaadmin` dapat diubah saat prompt; password sementara dibuat acak dan ditampilkan sekali. Database target harus baru agar akun pertama dapat menjadi User ID 1. Setelah login, segera ganti password.
-
-Telegram bot belum dirilis. Rancangan akses:
-- Telegram Owner ID dipetakan secara eksplisit ke Panel user ID 1.
-- Panel user ID 1 tidak boleh dihapus, diubah, atau diturunkan haknya melalui bot.
-- Admin bot lain hanya boleh membuat user/server dan mengakses resource yang diizinkan.
-- Semua izin harus diperiksa di backend, bukan hanya menyembunyikan tombol.
-- Panel Application API token disimpan hanya di VPS dan tidak pernah dikirim ke Telegram.
-- Semua tindakan dicatat dalam audit log.
-
-## Catatan penting
-
-- Backup database dan file sebelum menjalankan installer di server yang sudah dipakai.
-- Script tidak mengubah instalasi Panel yang sudah ada.
-- SSL/Cloudflare Tunnel dan pembuatan node Wings masih perlu konfigurasi lanjutan.
-- Monitoring lokal tidak dapat menghentikan serangan volumetrik yang memenuhi uplink; mitigasi upstream dari provider diperlukan.
+Import `Kyamyz/installer` into Vercel with the repository root as the project root. No frontend build is required. Attach the custom domain after deployment.
