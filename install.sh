@@ -58,7 +58,8 @@ menu() {
       pause_menu
       ;;
     7) bash "$ROOT_DIR/core/node-setup.sh"; pause_menu ;;
-    8) bash "$ROOT_DIR/core/egg-import.sh"; pause_menu ;;\n    0) exit 0 ;;
+    8) bash "$ROOT_DIR/core/egg-import.sh"; pause_menu ;;
+    0) exit 0 ;;
     *) echo "Pilihan tidak valid."; pause_menu ;;
   esac
 }
