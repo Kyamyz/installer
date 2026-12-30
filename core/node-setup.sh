@@ -120,3 +120,11 @@ printf '\nSelesai membuat Node.\n'
 printf 'Location ID : %s\nNode ID     : %s\nAllocation  : %s (%s)\n' "$loc_id" "$node_id" "$PORT_RANGE" "$ALLOC_IP"
 echo "NAT: pastikan Boxd memetakan port Wings $WINGS_PORT, SFTP $SFTP_PORT, dan setiap allocation port yang dipakai server."
 echo "Alias publik hanya label di Panel; alias tidak membuat port forwarding."
+echo
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+if [[ -f "$SCRIPT_DIR/egg-import.sh" ]]; then
+  echo "[KYAMZ] Melanjutkan impor Egg Node.js dan Python..."
+  bash "$SCRIPT_DIR/egg-import.sh" || echo "[PERINGATAN] Node berhasil dibuat, tetapi impor Egg belum selesai. Jalankan menu 8 untuk mencoba lagi."
+else
+  echo "[PERINGATAN] Modul egg-import.sh tidak ditemukan. Jalankan menu 8 setelah modul tersedia."
+fi
