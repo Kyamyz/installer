@@ -30,7 +30,7 @@ install_packages(){
   log "Memasang dependency resmi Panel 2.0..."
   export DEBIAN_FRONTEND=noninteractive
   apt-get update
-  apt-get install -y curl ca-certificates tar unzip nginx mariadb-server redis-server \
+  apt-get install -y curl ca-certificates openssl tar unzip nginx mariadb-server redis-server \
     "php${PHP_VERSION}-cli" "php${PHP_VERSION}-common" "php${PHP_VERSION}-gd" \
     "php${PHP_VERSION}-mysql" "php${PHP_VERSION}-mbstring" "php${PHP_VERSION}-bcmath" \
     "php${PHP_VERSION}-xml" "php${PHP_VERSION}-fpm" "php${PHP_VERSION}-curl" \
@@ -45,16 +45,20 @@ install_packages(){
 }
 
 create_database(){
+  if mariadb --protocol=socket -uroot -Nse "SELECT SCHEMA_NAME FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME='$DB_NAME'" | grep -qx "$DB_NAME"; then
+    die "Database '$DB_NAME' sudah ada. Installer tidak akan memakai atau menimpa database yang mungkin berisi data."
+  fi
+  if mariadb --protocol=socket -uroot -Nse "SELECT COUNT(*) FROM mysql.user WHERE User='$DB_USER' AND Host='127.0.0.1'" | grep -qv '^0$'; then
+    die "User database '$DB_USER' sudah ada. Periksa instalasi lama sebelum melanjutkan."
+  fi
   DB_PASS="$(openssl rand -hex 24)"
   mariadb --protocol=socket -uroot <<SQL
-CREATE DATABASE IF NOT EXISTS \`$DB_NAME\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER IF NOT EXISTS '$DB_USER'@'127.0.0.1' IDENTIFIED BY '$DB_PASS';
-ALTER USER '$DB_USER'@'127.0.0.1' IDENTIFIED BY '$DB_PASS';
-GRANT ALL PRIVILEGES ON \`$DB_NAME\`.* TO '$DB_USER'@'127.0.0.1';
+CREATE DATABASE $DB_NAME CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER '$DB_USER'@'127.0.0.1' IDENTIFIED BY '$DB_PASS';
+GRANT ALL PRIVILEGES ON $DB_NAME.* TO '$DB_USER'@'127.0.0.1';
 FLUSH PRIVILEGES;
 SQL
 }
-
 download_panel(){
   log "Mengunduh Pterodactyl Panel v$PANEL_VERSION..."
   install -d -m 0755 "$PANEL_DIR"
