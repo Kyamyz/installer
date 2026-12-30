@@ -2,7 +2,7 @@
 
 API-only distribution and modular Bash installer for Pterodactyl Panel 2.x, Wings, NAT VPS detection, and Cloudflare utilities.
 
-> **Status: preview.** The current repository does not yet contain the backend generator used by the previously successful installer. The current Panel module still asks Laravel setup questions, and the Wings module installs the binary but does not create a Node or allocations. Do not treat this preview as the fully automatic installer yet.
+> **Status: preview (0.4.0).** Panel environment configuration is now written non-interactively with explicit database host, Redis cache/session/queue settings, and log-based mail configuration. The installer still does not create the Panel Application API key, Location, Node, allocations, or import Eggs automatically. Wings still requires a Node configuration before it can become healthy. Do not treat this preview as the fully automatic installer yet.
 
 ## Run
 
@@ -13,7 +13,7 @@ bash <(curl -fsSL https://installer.kyamzz.my.id/install)
 
 The `/install` endpoint returns a Bash bootstrap which downloads the modular scripts from this deployment and starts the menu. It does not install a web dashboard.
 
-## Current modules
+## 0.4.0 changes\n\n- Replaced interactive Laravel environment setup with deterministic `.env` configuration.\n- Explicitly configures `DB_HOST=127.0.0.1`, Redis cache/session/queue, and mail logging.\n- Keeps the generated database password in the Panel `.env` and does not send it to Vercel.\n- This does not yet create an Application API key or configure a Wings Node.\n\n## Current modules
 
 - OS, CPU, memory, disk, local/public IPv4, and indicative NAT detection.
 - Pterodactyl Panel 2.0.0 installation for Ubuntu 24.04 (currently interactive).
