@@ -1,11 +1,11 @@
-const bootstrap = String.raw`#!/usr/bin/env bash
+const bootstrap = `#!/usr/bin/env bash
 set -Eeuo pipefail
-BASE_URL="${KYAMZ_INSTALLER_URL:-https://installer.kyamz.my.id}"
+BASE_URL="https://${reqHost}"
 WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/kyamz-ptero-guard.XXXXXX")"
 cleanup(){ rm -rf "$WORK_DIR"; }
 trap cleanup EXIT INT TERM
 if (( EUID != 0 )); then
-  echo "[KYAMZ] Jalankan dengan sudo/root." >&2
+  echo "[KYAMZ] Jalankan sebagai root. Contoh: sudo -i lalu jalankan installer." >&2
   exit 1
 fi
 command -v curl >/dev/null 2>&1 || { echo "[ERROR] curl wajib tersedia." >&2; exit 1; }
@@ -24,9 +24,14 @@ chmod 700 "$WORK_DIR/install.sh" "$WORK_DIR/core/"*.sh
 echo "[KYAMZ] Berkas siap. Memulai installer..."
 bash "$WORK_DIR/install.sh"
 `;
-module.exports = (_req, res) => {
+module.exports = (req, res) => {
+  const host = req.headers["x-forwarded-host"] || req.headers.host;
+  if (!host || !/^[a-z0-9.-]+(?::[0-9]+)?$/i.test(host)) {
+    return res.status(400).json({ error: "Invalid request host" });
+  }
+  const script = bootstrap.replace("${reqHost}", host);
   res.setHeader("Content-Type", "text/x-shellscript; charset=utf-8");
   res.setHeader("Content-Disposition", 'inline; filename="kyamz-ptero-guard-install.sh"');
   res.setHeader("Cache-Control", "no-store");
-  res.status(200).send(bootstrap);
+  return res.status(200).send(script);
 };
