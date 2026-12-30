@@ -76,13 +76,12 @@ configure_environment(){
   log "Konfigurasi URL, database, cache, session, queue, dan email."
   echo "APP URL yang dipakai: https://$PANEL_DOMAIN"
   echo "Database: $DB_NAME | User: $DB_USER"
-  echo "Password database dibuat otomatis dan akan dimasukkan melalui prompt Laravel."
+  printf '\nDATABASE PASSWORD (simpan di password manager): %s\n' "$DB_PASS"
+  echo "Masukkan password tersebut saat prompt database Laravel muncul."
+  echo "Simpan password ini di password manager; password tidak akan ditulis ke log."
   php artisan p:environment:setup
   php artisan p:environment:database
   php artisan p:environment:mail
-  log "Jika prompt database meminta password, gunakan password database yang ditampilkan pada layar berikut."
-  printf '\nDATABASE PASSWORD (simpan di password manager): %s\n\n' "$DB_PASS"
-  read -r -p "Tekan Enter setelah konfigurasi environment selesai..." _
 }
 
 setup_database(){
@@ -108,7 +107,6 @@ server {
         fastcgi_pass unix:/run/php/php${PHP_VERSION}-fpm.sock;
         fastcgi_index index.php;
         include fastcgi_params;
-        fastcgi_param PHP_VALUE "upload_max_filesize=100M \n post_max_size=100M";
         fastcgi_param SCRIPT_FILENAME \$document_root\$fastcgi_script_name;
         fastcgi_param HTTP_PROXY "";
         fastcgi_intercept_errors off;
@@ -118,6 +116,11 @@ server {
     location ~ /\.ht { deny all; }
 }
 NGINX
+  cat > "/etc/php/${PHP_VERSION}/fpm/conf.d/99-pterodactyl.ini" <<'PHPINI'
+upload_max_filesize=100M
+post_max_size=100M
+max_execution_time=300
+PHPINI
   ln -sfn "$conf" /etc/nginx/sites-enabled/pterodactyl.conf
   rm -f /etc/nginx/sites-enabled/default
   nginx -t
