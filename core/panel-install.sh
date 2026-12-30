@@ -156,7 +156,7 @@ create_admin(){
   cd "$PANEL_DIR"
   log "Buat akun administrator pertama melalui perintah resmi Panel."
   echo "Isi email dan username yang diinginkan saat prompt muncul."
-  php artisan p:user:make
+  PANEL_DIR="$PANEL_DIR" bash "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/admin-setup.sh"
 }
 
 main(){
