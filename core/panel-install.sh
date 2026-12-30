@@ -103,14 +103,14 @@ $values = [
     'MAIL_MAILER' => 'log',
 ];
 foreach ($values as $key => $value) {
-    $line = $key . '=' . (preg_match('/\\s|#/', (string)$value) ? '"' . addcslashes((string)$value, "\\\\"") . '"' : $value);
+    $line = $key . '=' . (string)$value;
     if (preg_match('/^' . preg_quote($key, '/') . '=.*/m', $env)) {
         $env = preg_replace('/^' . preg_quote($key, '/') . '=.*/m', $line, $env);
     } else {
-        $env .= "\\n" . $line;
+        $env .= "\n" . $line;
     }
 }
-file_put_contents($file, rtrim($env) . "\\n");
+file_put_contents($file, rtrim($env) . "\n");
 PHP
   chmod 0640 .env
   php artisan config:clear
