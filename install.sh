@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-VERSION="0.4.0-preview"
+VERSION="0.5.0-preview"
 RED=''; GREEN=''; CYAN=''; RESET=''
 if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then
   RED=$'\033[31m'; GREEN=$'\033[32m'; CYAN=$'\033[36m'; RESET=$'\033[0m'
@@ -35,6 +35,7 @@ menu() {
   say "[4] Install Panel + Wings"
   say "[5] Cloudflare Custom Domain"
   say "[6] Status konfigurasi"
+  say "[7] Auto-create Location + Node + Allocations + Wings config"
   say "[0] Keluar"
   printf '\n'
   read -r -p "Pilih menu: " choice
@@ -52,8 +53,10 @@ menu() {
       if [[ -f /etc/kyamz-ptero-guard/cloudflare.env ]]; then echo "Cloudflare: konfigurasi tersimpan"; else echo "Cloudflare: belum dikonfigurasi"; fi
       [[ -f /var/www/pterodactyl/artisan ]] && echo "Panel: terdeteksi" || echo "Panel: belum terdeteksi"
       [[ -x /usr/local/bin/wings ]] && echo "Wings: binary terpasang" || echo "Wings: belum terpasang"
+      [[ -f /etc/pterodactyl/config.yml ]] && echo "Wings config: tersedia" || echo "Wings config: belum tersedia"
       pause_menu
       ;;
+    7) bash "$ROOT_DIR/core/node-setup.sh"; pause_menu ;;
     0) exit 0 ;;
     *) echo "Pilihan tidak valid."; pause_menu ;;
   esac
