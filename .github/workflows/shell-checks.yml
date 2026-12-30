@@ -1,0 +1,20 @@
+name: Shell checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  bash:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bash syntax checks
+        run: |
+          bash -n install.sh
+          find core security monitoring -type f -name '*.sh' -print0 2>/dev/null | xargs -0 -r -n1 bash -n
+      - name: ShellCheck
+        uses: ludeeus/action-shellcheck@master
+        with:
+          scandir: .
+          severity: warning
