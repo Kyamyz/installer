@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/install",
+      "destination": "/api/install"
+    },
+    {
+      "source": "/api/version",
+      "destination": "/api/version"
+    },
+    {
+      "source": "/api/status",
+      "destination": "/api/status"
+    },
+    {
+      "source": "/api/releases",
+      "destination": "/api/releases"
+    }
+  ]
+}
