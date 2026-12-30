@@ -1,8 +1,8 @@
 {
   "name": "kyamz-ptero-guard-api",
-  "version": "0.2.0-preview",
+  "version": "0.3.0-compat",
   "private": true,
-  "description": "API-only installer distribution for Kyamz Ptero Guard",
+  "description": "API-only distribution for the validated NAT-compatible Pterodactyl CLI installer",
   "engines": {
     "node": ">=20"
   }
