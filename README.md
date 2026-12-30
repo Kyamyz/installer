@@ -15,24 +15,38 @@ Installer Bash modular untuk Pterodactyl Panel 2.0, Wings, VPS NAT, Cloudflare D
 - Cloudflare API untuk memilih Zone dan membuat/memperbarui DNS A record.
 - Kontrak keamanan Telegram bot dan model hak akses Owner/Admin.
 
-## Jalankan
+## Jalankan melalui Vercel API
 
-Review script terlebih dahulu. Pada OS yang didukung:
+Repository ini dapat di-deploy sebagai API-only project di Vercel. Tidak ada dashboard atau frontend.
+
+Setelah project terhubung ke Vercel, endpoint tersedia:
+- `/` — metadata API dalam JSON.
+- `/install` — mengembalikan bootstrap Bash sebagai teks.
+- `/api/version` — versi installer.
+- `/api/status` — status API.
+- `/api/releases` — daftar rilis.
+- `/scripts/*` — file Bash publik yang diambil bootstrap.
+
+Jalankan dari VPS setelah domain Vercel/custom domain aktif:
 
 ```bash
-git clone https://github.com/Kyamyz/installer.git
-cd installer
-sudo bash install.sh
+sudo -i
+bash <(curl -fsSL https://installer.kyamz.my.id/install)
 ```
 
-Atau:
+Endpoint `/install` otomatis menggunakan hostname tempat endpoint itu dipanggil, sehingga dapat diuji melalui domain `*.vercel.app` sebelum custom domain dipasang. Bootstrap mengunduh modul ke direktori sementara, menjalankan installer, lalu membersihkan file sementara saat selesai.
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/Kyamyz/installer/main/install.sh -o install.sh
-less install.sh
-```
+**Keamanan:** endpoint dan script installer bersifat publik. Periksa script sebelum menjalankannya karena installer memerlukan akses root dan memasang paket serta mengubah konfigurasi VPS. Jangan menaruh token Cloudflare, password, atau API secret di repository/API publik.
 
-Jalankan dari hasil clone agar folder `core/` tersedia di lokasi yang sama.
+## Deploy
+
+1. Import repository `Kyamyz/installer` ke Vercel.
+2. Framework preset: Other.
+3. Root Directory: repository root.
+4. Build command: kosongkan / override build tidak diperlukan.
+5. Deploy, lalu tambahkan custom domain `installer.kyamz.my.id` pada project Vercel.
+
+Project ini menggunakan Vercel Functions untuk endpoint JSON/Bash dan folder `public/scripts` untuk distribusi modul statis.
 
 ## Platform
 
