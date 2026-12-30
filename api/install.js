@@ -1,6 +1,6 @@
 const bootstrap = `#!/usr/bin/env bash
 set -Eeuo pipefail
-BASE_URL="https://${reqHost}"
+BASE_URL="https://\${reqHost}"
 WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/kyamz-ptero-guard.XXXXXX")"
 cleanup(){ rm -rf "$WORK_DIR"; }
 trap cleanup EXIT INT TERM
