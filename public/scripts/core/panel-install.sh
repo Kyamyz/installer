@@ -55,9 +55,13 @@ create_database(){
   mariadb --protocol=socket -uroot <<SQL
 CREATE DATABASE $DB_NAME CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE USER '$DB_USER'@'127.0.0.1' IDENTIFIED BY '$DB_PASS';
+CREATE USER '$DB_USER'@'localhost' IDENTIFIED BY '$DB_PASS';
 GRANT ALL PRIVILEGES ON $DB_NAME.* TO '$DB_USER'@'127.0.0.1';
+GRANT ALL PRIVILEGES ON $DB_NAME.* TO '$DB_USER'@'localhost';
 FLUSH PRIVILEGES;
 SQL
+  MYSQL_PWD="$DB_PASS" mariadb --protocol=tcp -h 127.0.0.1 -u "$DB_USER" "$DB_NAME" -e "SELECT 1" >/dev/null \
+    || die "User database dibuat tetapi tes koneksi TCP gagal."
 }
 download_panel(){
   log "Mengunduh Pterodactyl Panel v$PANEL_VERSION..."
@@ -77,15 +81,44 @@ download_panel(){
 
 configure_environment(){
   cd "$PANEL_DIR"
-  log "Konfigurasi URL, database, cache, session, queue, dan email."
-  echo "APP URL yang dipakai: https://$PANEL_DOMAIN"
-  echo "Database: $DB_NAME | User: $DB_USER"
-  printf '\nDATABASE PASSWORD (simpan di password manager): %s\n' "$DB_PASS"
-  echo "Masukkan password tersebut saat prompt database Laravel muncul."
-  echo "Simpan password ini di password manager; password tidak akan ditulis ke log."
-  php artisan p:environment:setup
-  php artisan p:environment:database
-  php artisan p:environment:mail
+  log "Menulis konfigurasi Laravel secara non-interaktif..."
+  # Password dibuat oleh openssl hex sehingga aman untuk assignment dotenv.
+  APP_URL="https://$PANEL_DOMAIN" DB_PASS="$DB_PASS" DB_NAME="$DB_NAME" DB_USER="$DB_USER" php <<'PHP'
+<?php
+$file = '.env';
+$env = file_get_contents($file);
+$values = [
+    'APP_ENV' => 'production',
+    'APP_DEBUG' => 'false',
+    'APP_URL' => getenv('APP_URL'),
+    'DB_CONNECTION' => 'mysql',
+    'DB_HOST' => '127.0.0.1',
+    'DB_PORT' => '3306',
+    'DB_DATABASE' => getenv('DB_NAME'),
+    'DB_USERNAME' => getenv('DB_USER'),
+    'DB_PASSWORD' => getenv('DB_PASS'),
+    'CACHE_STORE' => 'redis',
+    'CACHE_DRIVER' => 'redis',
+    'SESSION_DRIVER' => 'redis',
+    'QUEUE_CONNECTION' => 'redis',
+    'REDIS_HOST' => '127.0.0.1',
+    'REDIS_PASSWORD' => 'null',
+    'REDIS_PORT' => '6379',
+    'MAIL_MAILER' => 'log',
+];
+foreach ($values as $key => $value) {
+    $line = $key . '=' . (string)$value;
+    if (preg_match('/^' . preg_quote($key, '/') . '=.*/m', $env)) {
+        $env = preg_replace('/^' . preg_quote($key, '/') . '=.*/m', $line, $env);
+    } else {
+        $env .= "\n" . $line;
+    }
+}
+file_put_contents($file, rtrim($env) . "\n");
+PHP
+  chmod 0640 .env
+  php artisan config:clear
+  php artisan config:cache
 }
 
 setup_database(){
@@ -179,6 +212,6 @@ main(){
   setup_workers
   create_admin
   log "Panel selesai dipasang. DNS harus mengarah ke VPS/tunnel yang benar sebelum SSL diaktifkan."
-  log "Panel URL: http://$PANEL_DOMAIN (HTTPS belum otomatis diaktifkan)."
+  log "Panel URL: https://$PANEL_DOMAIN (pastikan DNS/proxy HTTPS sudah diarahkan ke VPS)."
 }
 main "$@"
