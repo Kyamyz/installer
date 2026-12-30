@@ -5,7 +5,7 @@ module.exports = (req, res) => {
     name: "KYAMZ PTERO GUARD",
     type: "installer-api",
     status: "online",
-    version: "0.4.0-preview",
+    version: "0.5.0-preview",
     endpoints: { install: "/install", version: "/api/version", status: "/api/status", releases: "/api/releases", scripts: "/scripts/" }
   });
 };
