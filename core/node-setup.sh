@@ -37,7 +37,7 @@ PORT_RANGE="${PORT_RANGE:-3000-5000}"
 PORT_START="${PORT_RANGE%%-*}"
 PORT_END="${PORT_RANGE#*-}"
 [[ "$PORT_START" =~ ^[0-9]+$ && "$PORT_END" =~ ^[0-9]+$ ]] || die "Range port tidak valid."
-(( PORT_START >= 1025 && PORT_END <= 65535 && PORT_END >= PORT_START && PORT_END-PORT_START <= 1000 )) || die "Range harus 1025–65535 dan maksimal 1001 port."
+(( PORT_START >= 1025 && PORT_END <= 65535 && PORT_END >= PORT_START )) || die "Range harus berada di 1025–65535."
 read -r -p "Wings API port [8080]: " WINGS_PORT
 WINGS_PORT="${WINGS_PORT:-8080}"
 read -r -p "SFTP port [2022]: " SFTP_PORT
@@ -87,8 +87,9 @@ node_response="$(api POST "/nodes" "$payload")" || die "Gagal membuat Node. Peri
 node_id="$(jq -r '.attributes.id // empty' <<<"$node_response")"
 [[ "$node_id" =~ ^[0-9]+$ ]] || die "ID Node tidak terbaca."
 
-alloc_payload="$(jq -cn --arg ip "$ALLOC_IP" --arg alias "$ALLOC_ALIAS" --arg range "$PORT_RANGE" '
-  {ip:$ip,ports:[$range]} + (if $alias=="" then {} else {alias:$alias} end)')"
+ports_json="$(jq -cn --argjson start "$PORT_START" --argjson end "$PORT_END" '[range($start; $end + 1; 1000) as $s | [$s, (if $s + 999 > $end then $end else $s + 999 end)] | "\(.[0])-\(.[1])"]')"
+if (( PORT_START == PORT_END )); then ports_json="$(jq -cn --arg p "$PORT_START" '[$p]')"; fi
+alloc_payload="$(jq -cn --arg ip "$ALLOC_IP" --arg alias "$ALLOC_ALIAS" --argjson ports "$ports_json" '{ip:$ip,ports:$ports} + (if $alias=="" then {} else {alias:$alias} end)')"
 api POST "/nodes/$node_id/allocations" "$alloc_payload" >/dev/null || {
   echo "[ERROR] Node ID $node_id berhasil dibuat, tetapi allocation gagal."
   echo "Periksa IP interface lokal, port range, dan permission allocations. Node tidak dihapus otomatis."
