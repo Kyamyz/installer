@@ -62,7 +62,7 @@ Setelah Wings terpasang, buat Node di Panel dan jalankan perintah Auto-Deploy da
 
 ## Admin dan keamanan bot
 
-Akun administrator dibuat melalui perintah resmi `php artisan p:user:make`; isi email, username, nama, password kuat, dan status administrator saat prompt muncul. Tidak ada password default yang ditanam di source.
+Akun administrator dibuat otomatis melalui opsi resmi `php artisan p:user:make`. Default email `admin@elaina.cloud` dan username `elainaadmin` dapat diubah saat prompt; password sementara dibuat acak dan ditampilkan sekali. Database target harus baru agar akun pertama dapat menjadi User ID 1. Setelah login, segera ganti password.
 
 Telegram bot belum dirilis. Rancangan akses:
 - Telegram Owner ID dipetakan secara eksplisit ke Panel user ID 1.
