@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-VERSION="0.5.0-preview"
+VERSION="0.6.0-preview"
 RED=''; GREEN=''; CYAN=''; RESET=''
 if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then
   RED=$'\033[31m'; GREEN=$'\033[32m'; CYAN=$'\033[36m'; RESET=$'\033[0m'
@@ -35,7 +35,8 @@ menu() {
   say "[4] Install Panel + Wings"
   say "[5] Cloudflare Custom Domain"
   say "[6] Status konfigurasi"
-  say "[7] Auto-create Location + Node + Allocations + Wings config"
+  say "[7] Auto-create Location + Node + Allocations + Wings config + Eggs"
+  say "[8] Import / retry Node.js + Python Eggs"
   say "[0] Keluar"
   printf '\n'
   read -r -p "Pilih menu: " choice
@@ -57,7 +58,7 @@ menu() {
       pause_menu
       ;;
     7) bash "$ROOT_DIR/core/node-setup.sh"; pause_menu ;;
-    0) exit 0 ;;
+    8) bash "$ROOT_DIR/core/egg-import.sh"; pause_menu ;;\n    0) exit 0 ;;
     *) echo "Pilihan tidak valid."; pause_menu ;;
   esac
 }
