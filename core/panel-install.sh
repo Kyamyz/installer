@@ -55,9 +55,13 @@ create_database(){
   mariadb --protocol=socket -uroot <<SQL
 CREATE DATABASE $DB_NAME CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE USER '$DB_USER'@'127.0.0.1' IDENTIFIED BY '$DB_PASS';
+CREATE USER '$DB_USER'@'localhost' IDENTIFIED BY '$DB_PASS';
 GRANT ALL PRIVILEGES ON $DB_NAME.* TO '$DB_USER'@'127.0.0.1';
+GRANT ALL PRIVILEGES ON $DB_NAME.* TO '$DB_USER'@'localhost';
 FLUSH PRIVILEGES;
 SQL
+  MYSQL_PWD="$DB_PASS" mariadb --protocol=tcp -h 127.0.0.1 -u "$DB_USER" "$DB_NAME" -e "SELECT 1" >/dev/null \
+    || die "User database dibuat tetapi tes koneksi TCP gagal."
 }
 download_panel(){
   log "Mengunduh Pterodactyl Panel v$PANEL_VERSION..."
@@ -79,7 +83,7 @@ configure_environment(){
   cd "$PANEL_DIR"
   log "Menulis konfigurasi Laravel secara non-interaktif..."
   # Password dibuat oleh openssl hex sehingga aman untuk assignment dotenv.
-  APP_URL="http://$PANEL_DOMAIN" DB_PASS="$DB_PASS" DB_NAME="$DB_NAME" DB_USER="$DB_USER" php <<'PHP'
+  APP_URL="https://$PANEL_DOMAIN" DB_PASS="$DB_PASS" DB_NAME="$DB_NAME" DB_USER="$DB_USER" php <<'PHP'
 <?php
 $file = '.env';
 $env = file_get_contents($file);
@@ -208,6 +212,6 @@ main(){
   setup_workers
   create_admin
   log "Panel selesai dipasang. DNS harus mengarah ke VPS/tunnel yang benar sebelum SSL diaktifkan."
-  log "Panel URL: http://$PANEL_DOMAIN (HTTPS belum otomatis diaktifkan)."
+  log "Panel URL: https://$PANEL_DOMAIN (pastikan DNS/proxy HTTPS sudah diarahkan ke VPS)."
 }
 main "$@"
