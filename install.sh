@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-VERSION="0.2.0-preview"
+VERSION="0.3.0-preview"
 RED=''; GREEN=''; CYAN=''; RESET=''
 if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then
   RED=$'\033[31m'; GREEN=$'\033[32m'; CYAN=$'\033[36m'; RESET=$'\033[0m'
