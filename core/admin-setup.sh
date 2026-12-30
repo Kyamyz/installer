@@ -20,7 +20,7 @@ ADMIN_LAST="${ADMIN_LAST:-Admin}"
 
 ADMIN_PASS="$(openssl rand -hex 20)"
 set +x
-ADMIN_EMAIL="$ADMIN_EMAIL" php artisan p:user:make \
+php artisan p:user:make \
   --email="$ADMIN_EMAIL" \
   --username="$ADMIN_USERNAME" \
   --name-first="$ADMIN_FIRST" \
@@ -28,7 +28,7 @@ ADMIN_EMAIL="$ADMIN_EMAIL" php artisan p:user:make \
   --password="$ADMIN_PASS" \
   --admin=1
 
-USER_ID="$(ADMIN_EMAIL="$ADMIN_EMAIL" php -r 'require "vendor/autoload.php"; $app=require "bootstrap/app.php"; $kernel=$app->make(Illuminate\\Contracts\\Console\\Kernel::class); $kernel->bootstrap(); echo Pterodactyl\\Models\\User::query()->where("email", getenv("ADMIN_EMAIL"))->value("id") ?? "";' 2>/dev/null || true)"
+USER_ID="$(ADMIN_EMAIL="$ADMIN_EMAIL" php -r 'require "vendor/autoload.php"; $app=require "bootstrap/app.php"; $kernel=$app->make(Illuminate\Contracts\Console\Kernel::class); $kernel->bootstrap(); echo Pterodactyl\Models\User::query()->where("email", getenv("ADMIN_EMAIL"))->value("id") ?? "";' 2>/dev/null || true)"
 if [[ "$USER_ID" != "1" ]]; then
   echo "PERINGATAN: akun dibuat, tetapi verifikasi ID 1 tidak berhasil (hasil: ${USER_ID:-unknown})."
   echo "Jangan aktifkan Owner bot sebelum memverifikasi Panel User ID 1 secara manual."
