@@ -13,7 +13,20 @@ bash <(curl -fsSL https://installer.kyamzz.my.id/install)
 
 The `/install` endpoint returns a Bash bootstrap which downloads the modular scripts from this deployment and starts the menu. It does not install a web dashboard.
 
-## 0.4.0 changes\n\n- Replaced interactive Laravel environment setup with deterministic `.env` configuration.\n- Explicitly configures `DB_HOST=127.0.0.1`, Redis cache/session/queue, and mail logging.\n- Keeps the generated database password in the Panel `.env` and does not send it to Vercel.\n- This does not yet create an Application API key or configure a Wings Node.\n\n## 0.5.0 changes\n\n- Added menu option 7 for Location + Node + allocation creation using the Panel Application API.\n- Fetches the node configuration from the Panel API and writes `/etc/pterodactyl/config.yml` with mode 0600.\n- Starts Wings after configuration is written.\n- Supports allocation IP on the private interface and an optional public alias for NAT display.\n- The token is read silently and is not persisted by the installer.\n- Egg import and automatic API-key creation are not included.\n\n## Current modules
+## 0.4.0 changes
+
+- Replaced interactive Laravel environment setup with deterministic `.env` configuration.
+- Explicitly configures `DB_HOST=127.0.0.1`, Redis cache/session/queue, and mail logging.
+- Keeps the generated database password in the Panel `.env` and does not send it to Vercel.
+- This does not yet create an Application API key or configure a Wings Node.\n\n## 0.5.0 changes
+
+- Added menu option 7 for Location + Node + allocation creation using the Panel Application API.
+- Fetches the node configuration from the Panel API and writes `/etc/pterodactyl/config.yml` with mode 0600.
+- Starts Wings after configuration is written.
+- Supports allocation IP on the private interface and an optional public alias for NAT display.
+- The token is read silently and is not persisted by the installer.
+- Egg import and automatic API-key creation are not included.\n
+## Current modules
 
 - OS, CPU, memory, disk, local/public IPv4, and indicative NAT detection.
 - Pterodactyl Panel 2.0.0 installation for Ubuntu 24.04 (currently interactive).
